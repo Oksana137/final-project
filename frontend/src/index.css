@@ -1,3 +1,32 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body:has(.shop-catalog, .shop-orders, .shop-cart) {
+  background-color: #fff;
+}
+
+.cart-quantity .join-item {
+  @apply min-h-10 min-w-10 border-slate-300 bg-white px-2 text-slate-950 tabular-nums hover:border-slate-400 hover:bg-slate-50;
+  height: 2.5rem;
+}
+
+.product-card-actions > .join {
+  @apply grid w-full max-w-40 grid-cols-3 gap-2;
+}
+
+.product-card-actions > .join > .join-item {
+  @apply m-0 h-11 min-h-11 rounded-lg border border-slate-950 bg-white px-2 text-base font-semibold text-slate-950 tabular-nums;
+}
+
+.product-card-actions .join-item:is(:first-child, :last-child):hover {
+  @apply bg-slate-100;
+}
+
+.product-card-actions .join-item:focus-visible {
+  @apply outline outline-2 -outline-offset-4 outline-blue-600;
+}
+
+.product-card-actions > .join > .join-item:nth-child(2) {
+  @apply cursor-default border-transparent bg-slate-100;
+}

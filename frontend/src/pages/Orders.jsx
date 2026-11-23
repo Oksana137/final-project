@@ -32,17 +32,24 @@ const Orders = () => {
   }, []);
 
   return (
-    <>
-      {orders ? (
-        <div className="p-12">
+    <main className="shop-orders mx-auto max-w-screen-2xl px-4 pb-10 pt-6 text-slate-950 sm:px-8 sm:pt-8">
+      <div className="mb-6 rounded-xl bg-blue-50 px-4 py-5 sm:mb-8 sm:px-6">
+        <h1 className="border-l-4 border-blue-600 pl-3 text-xl font-bold tracking-tight sm:text-3xl">
+          Orders
+        </h1>
+      </div>
+      {orders?.length ? (
+        <div className="grid gap-4 sm:gap-6">
           {orders.map((order) => (
             <OrderRow key={order.id} order={order} />
           ))}
         </div>
       ) : (
-        <div className="flex justify-center m-8">There are no orders.</div>
+        <p className="rounded-2xl border border-slate-200 px-5 py-8 text-center text-slate-600">
+          There are no orders.
+        </p>
       )}
-    </>
+    </main>
   );
 };
 

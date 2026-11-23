@@ -4,6 +4,12 @@ import { CartContext } from "../contexts/CartContext";
 import Counter from "./Counter";
 import { addProductToCart, isProductInCart } from "../units/storage";
 
+const priceFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+});
+
 const ProductCard = ({ product }) => {
   const [isInCart, setIsInCart] = useState(isProductInCart(product));
   const { cartQuantities, setCartQuantities } = useContext(CartContext);
@@ -16,40 +22,48 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="card bg-base-100 w-96 h-96 shadow-xl">
-      <figure className="w-full h-3/5">
-        <img
-          className="w-full h-full object-contain"
-          src={
-            product.image ? import.meta.env.VITE_API_URL + product.image : null
-          }
-          alt="Product"
-        />
-      </figure>
-      <div className="card-body">
-        <h2 className="card-title">
-          {product.name.split(" ").slice(0, 3).join(" ")}
-        </h2>
-        <span>{product.price}&#36;</span>
-        <Link to={`/category/${product.category.id}`} className="link">
-          {product.category.name}
-        </Link>
-        <div className="card-actions justify-end">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950">
+      <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-4">
+        {product.image && (
+          <img
+            className="h-full w-full object-contain"
+            src={import.meta.env.VITE_API_URL + product.image}
+            alt={product.name}
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h2 className="text-xl font-bold leading-tight">{product.name}</h2>
+        {product.description && (
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{product.description}</p>
+        )}
+        <div className="mb-5 mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+          <span className="text-xl font-bold">{priceFormat.format(product.price)}</span>
+          <Link to={`/category/${product.category.id}`} className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-blue-100">
+            {product.category.name}
+          </Link>
+        </div>
+        <div className="product-card-actions flex min-h-12 items-center justify-center">
           {isInCart ? (
             <Counter product={product} setIsInCart={setIsInCart} />
           ) : (
             <button
-              className="btn btn-default"
+              className="btn w-full rounded-xl border-slate-950 bg-slate-950 text-white hover:border-slate-800 hover:bg-slate-800"
               onClick={() => {
                 addToCartHandle();
               }}
             >
-              Buy Now
+              <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h3l2.5 12h11l2-8H6" />
+                <circle cx="9" cy="20" r="1" />
+                <circle cx="18" cy="20" r="1" />
+              </svg>
+              Add to Cart
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -5,6 +5,12 @@ import { CartContext } from "../contexts/CartContext";
 import CartRow from "../components/CartRow";
 import { useNavigate } from "react-router-dom";
 
+const cartPrice = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+});
+
 const Cart = () => {
   const [cart, setCart] = useState(null);
   const { totalPrice, setTotalPrice, cartQuantities, setCartQuantities } =
@@ -57,42 +63,54 @@ const Cart = () => {
   };
 
   return (
-    <>
+    <main className="shop-cart mx-auto max-w-screen-2xl px-4 pb-10 pt-6 text-slate-950 sm:px-8 sm:pt-8">
+      <div className="mb-6 flex items-center justify-between gap-4 rounded-xl bg-blue-50 px-4 py-5 sm:mb-8 sm:px-6">
+        <h1 className="border-l-4 border-blue-600 pl-3 text-xl font-bold tracking-tight sm:text-3xl">
+          Cart
+        </h1>
+        <span aria-live="polite" className="shrink-0 text-sm font-medium text-slate-600 sm:text-base">
+          {cartQuantities} {cartQuantities === 1 ? "item" : "items"}
+        </span>
+      </div>
       {cartQuantities > 0 ? (
-        <div className="flex flex-col overflow-x-auto max-w-7xl m-auto p-8">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Description</th>
-                <th>Amount</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cart &&
-                cart.map((product) => (
-                  <CartRow key={product.id} product={product} />
+        <div className="grid gap-6">
+          <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white" tabIndex={0} role="region" aria-label="Cart items">
+            <table className="w-full min-w-[40rem] text-left text-sm sm:text-base">
+              <thead className="border-b border-slate-200 bg-slate-50">
+                <tr>
+                  <th scope="col" className="w-[34%] px-4 py-3">Product</th>
+                  <th scope="col" className="w-[36%] px-4 py-3">Description</th>
+                  <th scope="col" className="w-[15%] px-4 py-3 text-center">Quantity</th>
+                  <th scope="col" className="w-[15%] px-4 py-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {cart?.map((product) => (
+                  <CartRow key={product.id} product={product} priceFormat={cartPrice} />
                 ))}
-            </tbody>
-          </table>
-          <div className="self-end m-4">
-            {totalPrice && (
-              <div className="mb-4">
-                Total: <span>{totalPrice}&#36;</span>
-              </div>
-            )}
-            <div>
-              <button className="btn btn-wide" onClick={placeOrderHandle}>
-                Place order
-              </button>
+              </tbody>
+            </table>
+          </div>
+          <div className="w-full rounded-2xl border border-slate-300 bg-white p-4 sm:max-w-sm sm:justify-self-end sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-4 text-xl font-bold">
+              <span>Total</span>
+              <span className="tabular-nums">{cartPrice.format(totalPrice)}</span>
             </div>
+            <button
+              type="button"
+              className="btn w-full rounded-xl border-slate-950 bg-slate-950 text-white hover:border-slate-800 hover:bg-slate-800"
+              onClick={placeOrderHandle}
+            >
+              Place order
+            </button>
           </div>
         </div>
       ) : (
-        <div className="flex justify-center m-8">There are no products in the cart.</div>
+        <p className="rounded-2xl border border-slate-200 px-5 py-8 text-center text-slate-600">
+          There are no products in the cart.
+        </p>
       )}
-    </>
+    </main>
   );
 };
 

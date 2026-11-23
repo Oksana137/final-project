@@ -14,7 +14,7 @@ const Logout = () => {
   };
 
   return (
-    <button onClick={handleLogout} className="btn btn-ghost">
+    <button type="button" onClick={handleLogout} className="btn btn-ghost btn-sm w-full justify-start rounded-lg">
       Log out
     </button>
   );
