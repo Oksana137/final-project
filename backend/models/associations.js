@@ -39,9 +39,3 @@ Order.belongsToMany(Product, {
   as: "products",
   foreignKey: "orderId",
 });
-
-User.sync();
-Category.sync();
-Product.sync();
-Order.sync();
-ProductOrders.sync();
