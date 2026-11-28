@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { Op } from "sequelize";
 import "../models/associations.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
@@ -16,12 +17,19 @@ try {
       categoryIds.set(id, category.id);
     }
 
-    for (const { name, description, price, categoryId, image } of products) {
-      await Product.findOrCreate({
+    for (const { name, description, price, categoryId, image, specifications } of products) {
+      const [product, created] = await Product.findOrCreate({
         where: { name, categoryId: categoryIds.get(categoryId) },
-        defaults: { description, price, image },
+        defaults: { description, price, image, specifications },
         transaction,
       });
+
+      if (!created && product.specifications.length === 0 && specifications?.length) {
+        await Product.update(
+          { specifications },
+          { where: { id: product.id, specifications: { [Op.eq]: [] } }, transaction }
+        );
+      }
     }
   });
   console.log("Demo catalog is ready.");

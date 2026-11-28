@@ -39,8 +39,13 @@ export const createProduct = async (req, res, next) => {
 // Get product by ID
 export const getProductById = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const product = await Product.findByPk(id);
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) {
+      throw new ErrorResponse("Product not found", 404);
+    }
+    const product = await Product.findByPk(id, {
+      include: { model: Category, as: "category" },
+    });
     if (!product) {
       throw new ErrorResponse("Product not found", 404);
     }

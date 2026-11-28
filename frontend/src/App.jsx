@@ -9,6 +9,7 @@ import AuthContextProvider from "./contexts/AuthContext";
 import MainLayout from "./layouts/MainLayout";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import Products from "./pages/Products";
+import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
@@ -19,6 +20,7 @@ function App() {
     createRoutesFromElements(
       <Route path="/" element={<MainLayout />}>
         <Route index element={<Products />} />
+        <Route path="products/:productId" element={<ProductDetails />} />
         <Route path="cart" element={<Cart />} />
         <Route path="category/:categoryName" element={<Products />} />
         <Route path="login" element={<SignIn />} />

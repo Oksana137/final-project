@@ -20,6 +20,11 @@ const Product = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    specifications: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: [],
+    },
   },
   {
     timestamps: false,

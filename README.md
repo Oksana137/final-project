@@ -1,6 +1,6 @@
 # Tech Shop
 
-Tech Shop is an online shop for electronics. The demo catalog includes 60 products across five categories, with 12 products per page. You can search by name or description and add items to your cart. Create an account to place an order and see your past orders.
+Tech Shop is an online shop for electronics. The demo catalog includes 60 products across five categories, with 12 products per page. You can search by name or description, open a product page to see its specifications, and add items to your cart. Create an account to place an order and see your past orders.
 
 ![First page of the Tech Shop desktop catalog with search, category filters, and product cards](docs/screenshots/catalog.png)
 
@@ -41,7 +41,7 @@ npm run seed
 npm start
 ```
 
-`npm run seed` adds sample products and categories to the database.
+`npm run seed` creates the demo catalog with product specifications.
 
 ### 3. Start the frontend
 
@@ -54,13 +54,13 @@ cp .env.example .env
 npm run dev
 ```
 
-Open the local link printed in the terminal. You should see the product catalog.
+Open the local link printed in the terminal. You should see the catalog at `http://localhost:5173` when Vite uses its default port. If you change the ports, set `VITE_API_URL` in `frontend/.env` to the backend URL and `FRONTEND_URI` in `backend/.env` to the frontend URL, then restart both servers.
 
 ### 4. Try the shop
 
 1. Open **All Products**, scroll below the cards, and use the numbers or arrows to browse the catalog. The current page is highlighted.
 2. Pick **Smartphones**, then search for `Galaxy`. Clear the search to see all smartphones again.
-3. Add a product to the cart and increase its quantity. Open the cart and reload the page. The items, quantities, and total should still be there.
+3. Click a product photo or name to open its detail page. Check the specifications, select a quantity, and add it to the cart. Open the cart and reload the page to check that the items, quantities, and total persist.
 4. Open **Orders** from the header. On the sign-in page, choose **Sign up**, create a demo account with an email such as `shopper@example.test`, then sign in with your new password. The password must have at least eight characters.
 5. Return to the cart and click **Place order**. Expand the new order to see its items and quantities, then reopen the cart to check that it is empty.
 

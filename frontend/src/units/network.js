@@ -20,6 +20,17 @@ const fetchProducts = async (options) => {
   }
 };
 
+const fetchProductById = async (id, options) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/products/${encodeURIComponent(id)}`,
+    options
+  );
+  if (!response.ok) {
+    throw new HTTPError(`HTTP error! Status: ${response.status}`, response.status);
+  }
+  return response.json();
+};
+
 const fetchProductsByCategory = async (options, categoryId) => {
   try {
     const response = await fetch(
@@ -180,6 +191,7 @@ const isAuthorize = async () => {
 
 export {
   fetchProducts,
+  fetchProductById,
   fetchProductsByCategory,
   fetchCategories,
   fetchOrders,
