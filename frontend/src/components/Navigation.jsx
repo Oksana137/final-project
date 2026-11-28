@@ -38,6 +38,7 @@ const Navigation = () => {
   const updateSearch = (event) => {
     const query = event.target.value;
     const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("page");
 
     if (query) {
       nextParams.set("q", query);
