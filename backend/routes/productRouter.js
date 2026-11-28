@@ -1,4 +1,5 @@
 import express from "express";
+import { adminOnly } from "../middleware/requireAdmin.js";
 import {
   getProducts,
   createProduct,
@@ -9,11 +10,11 @@ import {
 
 const router = express.Router();
 
-router.route("/").get(getProducts).post(createProduct);
+router.route("/").get(getProducts).post(adminOnly, createProduct);
 router
   .route("/:id")
   .get(getProductById)
-  .put(updateProduct)
-  .delete(deleteProduct);
+  .put(adminOnly, updateProduct)
+  .delete(adminOnly, deleteProduct);
 
 export default router;

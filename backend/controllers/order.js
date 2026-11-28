@@ -5,6 +5,7 @@ import OrderCheckout from "../models/OrderCheckout.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
 import ProductOrders from "../models/ProductOrders.js";
+import { ADMIN_ROLE } from "../models/User.js";
 import ErrorReponse from "../utils/ErrorResponse.js";
 
 export const getOrders = async (req, res, next) => {
@@ -36,7 +37,9 @@ export const getOrders = async (req, res, next) => {
 export const getOrderByID = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const order = await Order.findByPk(id, {
+    const where = req.userRole === ADMIN_ROLE ? { id } : { id, userId: req.uid };
+    const order = await Order.findOne({
+      where,
       include: [
         {
           model: Product,

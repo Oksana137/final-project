@@ -7,6 +7,8 @@
     "dev": "node -r dotenv/config --watch index.js",
     "start": "node -r dotenv/config index.js",
     "seed": "node -r dotenv/config db/seed.js",
+    "db:roles": "node -r dotenv/config db/migrate-user-roles.js",
+    "admin:grant": "node -r dotenv/config db/grant-admin.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

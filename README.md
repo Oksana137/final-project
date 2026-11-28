@@ -64,6 +64,18 @@ Open the local link printed in the terminal. You should see the catalog at `http
 4. Open **Orders** from the header. On the sign-in page, choose **Sign up**, create a demo account with an email such as `shopper@example.test`, then sign in with your new password. The password must have at least eight characters.
 5. Return to the cart and click **Place order**. Expand the new order to see its items and quantities, then reopen the cart to check that it is empty.
 
+### Administrator access
+
+New accounts get the `user` role. Customers can place orders and read their own orders. Administrators can manage users, write catalog data, and view, update, or delete orders by ID. Anyone can browse the catalog.
+
+To grant administrator access, register an account and run this command from the `backend` folder with that account's email:
+
+```sh
+npm run admin:grant -- admin@example.test
+```
+
+The API checks the role from the database for protected requests.
+
 ### Build the frontend
 
 From the `frontend` folder, run this command:

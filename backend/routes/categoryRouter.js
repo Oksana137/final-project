@@ -1,4 +1,5 @@
 import express from "express";
+import { adminOnly } from "../middleware/requireAdmin.js";
 import {
   getCategories,
   getCategoryByID,
@@ -9,11 +10,11 @@ import {
 
 const categoryRouter = express.Router();
 
-categoryRouter.route("/").get(getCategories).post(createCategory);
+categoryRouter.route("/").get(getCategories).post(adminOnly, createCategory);
 categoryRouter
   .route("/:id")
   .get(getCategoryByID)
-  .put(updateCategory)
-  .delete(deleteCategory);
+  .put(adminOnly, updateCategory)
+  .delete(adminOnly, deleteCategory);
 
 export default categoryRouter;

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { adminOnly } from "../middleware/requireAdmin.js";
 import {
   getUsers,
   createUser,
@@ -9,6 +10,7 @@ import {
 
 const router = Router();
 
+router.use(adminOnly);
 router.route("/").get(getUsers).post(createUser);
 router.route("/:id").get(getUserById).put(updateUser).delete(deleteUser);
 

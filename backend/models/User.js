@@ -1,6 +1,9 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../db/server.js";
 
+export const USER_ROLE = "user";
+export const ADMIN_ROLE = "admin";
+
 const User = sequelize.define(
   "User",
   {
@@ -17,6 +20,11 @@ const User = sequelize.define(
     password: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    role: {
+      type: DataTypes.ENUM(USER_ROLE, ADMIN_ROLE),
+      allowNull: false,
+      defaultValue: USER_ROLE,
     },
   },
   {
