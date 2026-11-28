@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
+import sequelize from "../db/server.js";
 import Order from "../models/Order.js";
+import OrderCheckout from "../models/OrderCheckout.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
 import ProductOrders from "../models/ProductOrders.js";
@@ -53,35 +56,69 @@ export const getOrderByID = async (req, res, next) => {
 
 export const createOrder = async (req, res, next) => {
   try {
-    console.log({
-      method: req.method,
-      url: req.originalUrl,
-      headers: {
-        host: req.headers.host,
-        userAgent: req.headers["user-agent"],
-        authorization: req.headers.authorization
-          ? "Bearer [REDACTED]"
-          : undefined,
-      },
-      body: req.body,
-    });
-
     const { uid } = req;
     const { products, total } = req.body;
-    if (!products || !total) {
+    if (!Array.isArray(products) || products.length === 0 || !total) {
       throw new ErrorReponse("Products and total are required!", 400);
     }
-    const order = await Order.create({ userId: uid, date: Date.now(), total });
 
-    for (const product of products) {
-      await ProductOrders.create({
-        orderId: order.id,
-        productId: product.id,
-        quantity: product.quantity,
-      });
+    const key = req.get("Idempotency-Key");
+    if (key !== undefined && (key.length === 0 || key.length > 128)) {
+      throw new ErrorReponse("Invalid Idempotency-Key.", 400);
     }
 
-    res.status(201).json(order);
+    const { order, replayed } = await sequelize.transaction(async (transaction) => {
+      let checkout;
+
+      if (key) {
+        const lines = products.map(({ id, quantity }) => [id, quantity]);
+        lines.sort((first, second) => first[0] - second[0]);
+        const fingerprint = createHash("sha256")
+          .update(JSON.stringify([Number(total), lines]))
+          .digest("hex");
+        const [record, created] = await OrderCheckout.findOrCreate({
+          where: { userId: uid, key },
+          defaults: { fingerprint },
+          transaction,
+        });
+
+        if (!created) {
+          if (record.fingerprint !== fingerprint) {
+            throw new ErrorReponse("This checkout key was used for a different order.", 409);
+          }
+          const order = await Order.findOne({
+            where: { id: record.orderId, userId: uid },
+            transaction,
+          });
+          if (!order) {
+            throw new ErrorReponse("The original order has been deleted.", 410);
+          }
+          return { order, replayed: true };
+        }
+
+        checkout = record;
+      }
+
+      const order = await Order.create(
+        { userId: uid, date: Date.now(), total },
+        { transaction }
+      );
+
+      for (const product of products) {
+        await ProductOrders.create(
+          { orderId: order.id, productId: product.id, quantity: product.quantity },
+          { transaction }
+        );
+      }
+
+      if (checkout) {
+        await checkout.update({ orderId: order.id }, { transaction });
+      }
+
+      return { order, replayed: false };
+    });
+
+    res.status(replayed ? 200 : 201).json(order);
   } catch (error) {
     next(error);
   }

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { getProductsInCart, getTotalPrice } from "../units/storage";
 import { createOrder } from "../units/network";
 import { CartContext } from "../contexts/CartContext";
@@ -11,8 +11,37 @@ const cartPrice = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 0,
 });
 
+const checkoutAttemptKey = "checkoutAttempt";
+
+const createCheckoutBody = (cart) => {
+  const products = cart.map(({ id, amount }) => ({ id, quantity: amount }));
+  products.sort((first, second) => first.id - second.id);
+  return JSON.stringify({ products, total: getTotalPrice(cart) });
+};
+
+const getCheckoutKey = (body) => {
+  const savedAttempt = sessionStorage.getItem(checkoutAttemptKey);
+  let attempt;
+  if (savedAttempt) {
+    try {
+      attempt = JSON.parse(savedAttempt);
+    } catch {
+      sessionStorage.removeItem(checkoutAttemptKey);
+    }
+  }
+  if (attempt?.body === body && typeof attempt.key === "string" && attempt.key) {
+    return attempt.key;
+  }
+  const key = crypto.randomUUID();
+  sessionStorage.setItem(checkoutAttemptKey, JSON.stringify({ body, key }));
+  return key;
+};
+
 const Cart = () => {
   const [cart, setCart] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const activeCheckout = useRef(null);
   const { totalPrice, setTotalPrice, cartQuantities, setCartQuantities } =
     useContext(CartContext);
   const navigate = useNavigate();
@@ -23,47 +52,53 @@ const Cart = () => {
     setTotalPrice(getTotalPrice(savedCart));
   }, [setTotalPrice]);
 
-  const placeOrderHandle = () => {
+  useEffect(() => () => activeCheckout.current?.abort(), []);
+
+  const placeOrderHandle = async () => {
+    if (activeCheckout.current) return;
     const currentCart = getProductsInCart();
     if (currentCart.length === 0) return;
 
     const controller = new AbortController();
-    const products = currentCart.map((item) => ({
-      id: item.id,
-      quantity: item.amount,
-    }));
+    activeCheckout.current = controller;
+    setIsSubmitting(true);
+    setCheckoutError("");
 
-    const options = {
-      signal: controller.signal,
-      method: "POST",
-      headers: {
-        authorization: localStorage.getItem("token"),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        products,
-        total: getTotalPrice(currentCart),
-      }),
-    };
-
-    createOrder(options)
-      .then(() => {
-        localStorage.setItem("cart", JSON.stringify([]));
-        setCart(null);
-        setTotalPrice(0);
-        setCartQuantities(0);
-        navigate("/orders");
-      })
-      .catch((error) => {
-        console.error("Error creating order:", error.message);
-        if (error.status === 401) {
-          navigate("/login");
-        }
+    try {
+      const body = createCheckoutBody(currentCart);
+      await createOrder({
+        signal: controller.signal,
+        method: "POST",
+        headers: {
+          authorization: localStorage.getItem("token"),
+          "Content-Type": "application/json",
+          "Idempotency-Key": getCheckoutKey(body),
+        },
+        body,
       });
+      if (controller.signal.aborted) return;
 
-    return () => {
-      controller.abort();
-    };
+      let remainingCart = getProductsInCart();
+      if (createCheckoutBody(remainingCart) === body) {
+        remainingCart = [];
+        localStorage.setItem("cart", JSON.stringify([]));
+      }
+      sessionStorage.removeItem(checkoutAttemptKey);
+      setCart(remainingCart);
+      setTotalPrice(getTotalPrice(remainingCart));
+      setCartQuantities(remainingCart.reduce((quantity, item) => quantity + item.amount, 0));
+      navigate("/orders");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error.status === 401) {
+        navigate("/login");
+        return;
+      }
+      setCheckoutError("We couldn’t confirm your order. Please try again.");
+    } finally {
+      activeCheckout.current = null;
+      if (!controller.signal.aborted) setIsSubmitting(false);
+    }
   };
 
   return (
@@ -77,7 +112,7 @@ const Cart = () => {
         </span>
       </div>
       {cartQuantities > 0 ? (
-        <div className="grid gap-6">
+        <fieldset disabled={isSubmitting} className="grid min-w-0 gap-6">
           <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white" tabIndex={0} role="region" aria-label="Cart items">
             <table className="w-full min-w-[40rem] text-left text-sm sm:text-base">
               <thead className="border-b border-slate-200 bg-slate-50">
@@ -105,10 +140,15 @@ const Cart = () => {
               className="btn w-full rounded-xl border-slate-950 bg-slate-950 text-white hover:border-slate-800 hover:bg-slate-800"
               onClick={placeOrderHandle}
             >
-              Place order
+              {isSubmitting ? "Placing order…" : "Place order"}
             </button>
+            {checkoutError && (
+              <p role="alert" className="mt-3 text-sm text-red-700">
+                {checkoutError}
+              </p>
+            )}
           </div>
-        </div>
+        </fieldset>
       ) : (
         <p className="rounded-2xl border border-slate-200 px-5 py-8 text-center text-slate-600">
           There are no products in the cart.
