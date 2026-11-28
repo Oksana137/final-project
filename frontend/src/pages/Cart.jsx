@@ -18,14 +18,17 @@ const Cart = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    setCart(getProductsInCart());
-    setTotalPrice(getTotalPrice());
-  }, []);
+    const savedCart = getProductsInCart();
+    setCart(savedCart);
+    setTotalPrice(getTotalPrice(savedCart));
+  }, [setTotalPrice]);
 
   const placeOrderHandle = () => {
-    const controller = new AbortController();
+    const currentCart = getProductsInCart();
+    if (currentCart.length === 0) return;
 
-    const products = cart.map((item) => ({
+    const controller = new AbortController();
+    const products = currentCart.map((item) => ({
       id: item.id,
       quantity: item.amount,
     }));
@@ -39,7 +42,7 @@ const Cart = () => {
       },
       body: JSON.stringify({
         products,
-        total: totalPrice,
+        total: getTotalPrice(currentCart),
       }),
     };
 
@@ -47,6 +50,7 @@ const Cart = () => {
       .then(() => {
         localStorage.setItem("cart", JSON.stringify([]));
         setCart(null);
+        setTotalPrice(0);
         setCartQuantities(0);
         navigate("/orders");
       })

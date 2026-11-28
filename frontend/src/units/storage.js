@@ -2,8 +2,8 @@ const getProductsInCart = function () {
   return JSON.parse(localStorage.getItem("cart")) || [];
 };
 
-const getTotalPrice = function () {
-  return localStorage.getItem("totalPrice") || 0;
+const getTotalPrice = (cart = getProductsInCart()) => {
+  return cart.reduce((total, product) => total + product.amount * product.price, 0);
 };
 
 const isProductInCart = (product, cart = getProductsInCart()) => {
@@ -31,7 +31,6 @@ const addProductToCart = (product) => {
     const cart = getProductsInCart();
     cart.push(product);
     localStorage.setItem("cart", JSON.stringify(cart));
-    updateTotalPrice();
   } catch (error) {
     console.error(
       "An error occurred while adding the product to the cart:",
@@ -53,7 +52,6 @@ const updateProductInCart = (product) => {
       item.id === product.id ? product : item
     );
     localStorage.setItem("cart", JSON.stringify(updatedCart));
-    updateTotalPrice();
   } catch (error) {
     console.error(
       "An error occurred while updating the product in the cart:",
@@ -73,24 +71,11 @@ const deleteProductInCart = (product) => {
 
     const updatedCart = cart.filter((item) => item.id !== product.id);
     localStorage.setItem("cart", JSON.stringify(updatedCart));
-    updateTotalPrice();
   } catch (error) {
     console.error(
       "An error occurred while deleting the product in the cart:",
       error
     );
-  }
-};
-
-const updateTotalPrice = () => {
-  try {
-    const cart = getProductsInCart();
-    const totalPrice = cart.reduce((total, product) => {
-      return total + product.amount * product.price;
-    }, 0);
-    localStorage.setItem("totalPrice", totalPrice);
-  } catch (error) {
-    console.error("An error occurred while calculate the price:", error);
   }
 };
 
