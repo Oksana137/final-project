@@ -58,7 +58,7 @@ Open the local link printed in the terminal. You should see the product catalog.
 
 ### 4. Try the shop
 
-1. Pick **Smartphones**, then search for `Galaxy`. Clear the search to see both phones again.
+1. Pick **Smartphones**, then search for `Galaxy`. Clear the search to see all smartphones again.
 2. Add a product to the cart and increase its quantity. Open the cart and reload the page. The items, quantities, and total should still be there.
 3. Open **Orders** from the header. On the sign-in page, choose **Sign up**, create a demo account with an email such as `shopper@example.test`, then sign in with your new password. The password must have at least eight characters.
 4. Return to the cart and click **Place order**. Expand the new order to see its items and quantities, then reopen the cart to check that it is empty.

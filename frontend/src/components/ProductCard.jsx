@@ -3,6 +3,7 @@ import { useState, useContext } from "react";
 import { CartContext } from "../contexts/CartContext";
 import Counter from "./Counter";
 import { addProductToCart, isProductInCart } from "../units/storage";
+import productPhotoFraming from "../units/productPhotoFraming.json";
 
 const priceFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -13,6 +14,7 @@ const priceFormat = new Intl.NumberFormat("en-US", {
 const ProductCard = ({ product }) => {
   const [isInCart, setIsInCart] = useState(isProductInCart(product));
   const { cartQuantities, setCartQuantities } = useContext(CartContext);
+  const photoFraming = productPhotoFraming[product.image];
 
   const addToCartHandle = () => {
     setIsInCart(true);
@@ -23,12 +25,16 @@ const ProductCard = ({ product }) => {
 
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950">
-      <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-4">
+      <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white">
         {product.image && (
           <img
-            className="h-full w-full object-contain"
+            className="absolute inset-0 h-full w-full bg-white object-contain"
+            style={photoFraming && {
+              transform: `translate(${photoFraming.x}%, ${photoFraming.y}%) scale(${photoFraming.scale})`,
+            }}
             src={import.meta.env.VITE_API_URL + product.image}
             alt={product.name}
+            loading="lazy"
           />
         )}
       </div>
