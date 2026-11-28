@@ -1,8 +1,8 @@
 # Tech Shop
 
-Tech Shop is an online shop for electronics. You can browse products, search by name or description, and add items to your cart. Create an account to place an order and see your past orders.
+Tech Shop is an online shop for electronics. The demo catalog includes 60 products across five categories, with 12 products per page. You can search by name or description and add items to your cart. Create an account to place an order and see your past orders.
 
-![Tech Shop desktop catalog with category filters, search and product cards](docs/screenshots/catalog.png)
+![First page of the Tech Shop desktop catalog with search, category filters, and product cards](docs/screenshots/catalog.png)
 
 ## How it works
 
@@ -58,10 +58,11 @@ Open the local link printed in the terminal. You should see the product catalog.
 
 ### 4. Try the shop
 
-1. Pick **Smartphones**, then search for `Galaxy`. Clear the search to see all smartphones again.
-2. Add a product to the cart and increase its quantity. Open the cart and reload the page. The items, quantities, and total should still be there.
-3. Open **Orders** from the header. On the sign-in page, choose **Sign up**, create a demo account with an email such as `shopper@example.test`, then sign in with your new password. The password must have at least eight characters.
-4. Return to the cart and click **Place order**. Expand the new order to see its items and quantities, then reopen the cart to check that it is empty.
+1. Open **All Products**, scroll below the cards, and use the numbers or arrows to browse the catalog. The current page is highlighted.
+2. Pick **Smartphones**, then search for `Galaxy`. Clear the search to see all smartphones again.
+3. Add a product to the cart and increase its quantity. Open the cart and reload the page. The items, quantities, and total should still be there.
+4. Open **Orders** from the header. On the sign-in page, choose **Sign up**, create a demo account with an email such as `shopper@example.test`, then sign in with your new password. The password must have at least eight characters.
+5. Return to the cart and click **Place order**. Expand the new order to see its items and quantities, then reopen the cart to check that it is empty.
 
 ### Build the frontend
 
@@ -72,6 +73,10 @@ npm run build
 ```
 
 ## Screenshots
+
+### Catalog pagination
+
+![Second page of the catalog with the active page number and the previous and next arrows below the product grid](docs/screenshots/catalog-pagination.png)
 
 ### Cart
 
