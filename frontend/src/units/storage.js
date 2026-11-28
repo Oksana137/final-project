@@ -1,5 +1,37 @@
-const getProductsInCart = function () {
-  return JSON.parse(localStorage.getItem("cart")) || [];
+const isCartItem = (product) =>
+  typeof product?.name === "string" &&
+  Number.isSafeInteger(product.id) &&
+  product.id > 0 &&
+  Number.isSafeInteger(product.amount) &&
+  product.amount > 0 &&
+  Number.isFinite(product.price) &&
+  product.price >= 0 &&
+  (product.description == null || typeof product.description === "string") &&
+  (product.image == null || typeof product.image === "string");
+
+const getProductsInCart = () => {
+  let savedCart;
+  try {
+    savedCart = localStorage.getItem("cart");
+  } catch {
+    return [];
+  }
+
+  if (savedCart === null) return [];
+
+  try {
+    const cart = JSON.parse(savedCart);
+    if (Array.isArray(cart) && cart.every(isCartItem)) return cart;
+  } catch {
+    // Malformed JSON follows the same recovery path as an invalid cart.
+  }
+
+  try {
+    localStorage.removeItem("cart");
+  } catch {
+    // The cart can still render when the browser blocks storage changes.
+  }
+  return [];
 };
 
 const getTotalPrice = (cart = getProductsInCart()) => {
